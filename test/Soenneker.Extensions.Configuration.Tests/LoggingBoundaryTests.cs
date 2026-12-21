@@ -58,4 +58,23 @@ public class LoggingBoundaryTests
         if (!logger.Messages.Contains("Value=[REDACTED]"))
             throw new InvalidOperationException("Secret detection must inspect the complete value.");
     }
+
+    [Test]
+    public void Long_values_are_checked_for_secrets_beyond_the_display_limit()
+    {
+        string prefix = new string('x', 600);
+        foreach (string marker in new[] { "Password=", "PASSWD=", "ClientSecret=", "AccountKey=", "SharedAccessSignature=",
+                                         "ApiKey=", "api-key=", "-----BEGIN PRIVATE KEY-----" })
+        {
+            IConfiguration config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Log:StartupConfiguration"] = "1",
+                ["Setting"] = prefix + marker + "example"
+            }).Build();
+            var logger = new CapturingLogger();
+            config.LogAll(logger);
+            if (!logger.Messages.Contains("Setting=[REDACTED]"))
+                throw new InvalidOperationException("A sensitive value was not redacted.");
+        }
+    }
 }

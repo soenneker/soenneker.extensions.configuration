@@ -142,8 +142,8 @@ public static partial class ConfigurationExtension
             int separator = remaining.IndexOfAny(ConfigurationLogState.KeySeparators);
             ReadOnlySpan<char> segment = separator < 0 ? remaining : remaining[..separator];
 
-            if (segment.Equals("key", StringComparison.OrdinalIgnoreCase) || segment.Equals("pwd", StringComparison.OrdinalIgnoreCase) ||
-                segment.Equals("dsn", StringComparison.OrdinalIgnoreCase))
+            if (segment.Length == 3 && (segment.Equals("key", StringComparison.OrdinalIgnoreCase) ||
+                segment.Equals("pwd", StringComparison.OrdinalIgnoreCase) || segment.Equals("dsn", StringComparison.OrdinalIgnoreCase)))
                 return true;
 
             if (separator < 0)
@@ -157,7 +157,12 @@ public static partial class ConfigurationExtension
 
     private static bool IsSensitiveValue(string value)
     {
-        return value.AsSpan().ContainsAny(ConfigurationLogState.SensitiveValueFragments);
+        ReadOnlySpan<char> span = value.AsSpan();
+        // All sensitive value markers contain '=' or '-'. Scan the full value before truncating.
+        if (span.Length >= 32 && span.IndexOfAny('=', '-') < 0)
+            return false;
+
+        return span.ContainsAny(ConfigurationLogState.SensitiveValueFragments);
     }
 
 }

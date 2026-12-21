@@ -106,6 +106,10 @@ public static partial class ConfigurationExtension
             Guid.TryParse(value, out Guid parsedGuid))
             return (T)(object)parsedGuid;
 
+        if ((typeof(T) == typeof(TimeSpan) || typeof(T) == typeof(TimeSpan?)) && converter.GetType() == typeof(TimeSpanConverter) &&
+            TimeSpan.TryParse(value.AsSpan().Trim(), CultureInfo.InvariantCulture, out TimeSpan parsedTimeSpan))
+            return (T)(object)parsedTimeSpan;
+
         object? converted;
         if (converter.CanConvertFrom(typeof(string)))
         {

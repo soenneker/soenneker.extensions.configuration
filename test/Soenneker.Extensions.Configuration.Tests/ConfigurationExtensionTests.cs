@@ -54,4 +54,14 @@ public class ConfigurationExtensionTests
             throw new InvalidOperationException("Expected redaction or line-break escaping was not applied.");
     }
 
+
+    [Test]
+    public void TimeSpan_conversion_preserves_whitespace_and_nullable_behavior()
+    {
+        using var configuration = new ConfigurationManager();
+        configuration["duration"] = " 01:30:00 ";
+        if (configuration.GetValueStrict<TimeSpan>("duration") != TimeSpan.FromMinutes(90) ||
+            configuration.GetValueStrict<TimeSpan?>("duration") != TimeSpan.FromMinutes(90))
+            throw new InvalidOperationException();
+    }
 }
